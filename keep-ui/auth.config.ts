@@ -326,6 +326,10 @@ const baseProviderConfigs = {
       clientId: runtimeEnv("KEEP_OIDC_CLIENT_ID")!,
       clientSecret: runtimeEnv("KEEP_OIDC_CLIENT_SECRET")!,
       issuer: runtimeEnv("KEEP_OIDC_ISSUER"),
+      // Opt in to the same client authentication used by OIDC token refresh.
+      ...(runtimeEnv("KEEP_OIDC_TOKEN_ENDPOINT_AUTH_METHOD") === "client_secret_post"
+        ? { client: { token_endpoint_auth_method: "client_secret_post" } }
+        : {}),
       authorization: {
         params: {
           scope:

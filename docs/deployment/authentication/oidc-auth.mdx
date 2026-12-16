@@ -73,6 +73,7 @@ When a group appears in several lists, the priority is `admin` > `noc` > `webhoo
 | `KEEP_OIDC_ISSUER` | Same issuer as the backend | — |
 | `KEEP_OIDC_CLIENT_ID` | Same client id as the backend | — |
 | `KEEP_OIDC_CLIENT_SECRET` | (**required**) Client secret — UI side only, the backend never needs it | — |
+| `KEEP_OIDC_TOKEN_ENDPOINT_AUTH_METHOD` | Set to `client_secret_post` if the OIDC client is registered to send credentials in the token request body (e.g. Authelia configured with `token_endpoint_auth_method: client_secret_post`). This makes code exchange use the same method as refresh. | Unset (preserves Auth.js defaults for code exchange) |
 | `KEEP_OIDC_SCOPES` | Requested scopes | `openid email profile groups offline_access` |
 | `KEEP_OIDC_TOKEN_TYPE` | Same value as the backend | `id_token` |
 | `KEEP_OIDC_ADMIN_ROLES` / `KEEP_OIDC_NOC_ROLES` / `KEEP_OIDC_WEBHOOK_ROLES` | Same lists as the backend (used for UI-level role display; the backend re-checks on every request) | empty |
