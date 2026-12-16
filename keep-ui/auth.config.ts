@@ -337,7 +337,7 @@ const baseProviderConfigs = {
             "openid email profile groups offline_access",
         },
       },
-      checks: ["pkce" as const],
+      checks: ["pkce" as const, "state" as const],
     },
   ],
   [AuthType.AZUREAD]: [

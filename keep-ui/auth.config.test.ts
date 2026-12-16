@@ -39,7 +39,7 @@ function oidcProvider(config: ReturnType<typeof loadOidcConfig>) {
 test("generic OIDC can opt in to POST client authentication for code exchange", () => {
   const config = loadOidcConfig("client_secret_post");
   expect(oidcProvider(config)).toMatchObject({
-    checks: ["pkce"],
+    checks: ["pkce", "state"],
     client: { token_endpoint_auth_method: "client_secret_post" },
   });
 });
