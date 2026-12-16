@@ -1,0 +1,72 @@
+name: TARS pilot UI image
+
+# Fork-only helper: build the upstream keep-ui Dockerfile for a given commit
+# and publish a single-arch (linux/amd64) image under a commit-tagged name.
+# Lives on the fork's main branch only; never part of an upstream PR.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit SHA (or branch) of keep to build
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  ui-image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - name: Derive image tag from the checked-out commit
+        id: meta
+        run: |
+          commit="$(git rev-parse HEAD)"
+          short="$(git rev-parse --short=8 HEAD)"
+          {
+            echo "commit=$commit"
+            echo "short=$short"
+            echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/keep-frontend"
+            echo "tag=0.55.0-$short"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push keep-ui
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: keep-ui
+          file: docker/Dockerfile.ui
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}
+          build-args: |
+            GIT_COMMIT_HASH=${{ steps.meta.outputs.commit }}
+            KEEP_VERSION=${{ steps.meta.outputs.tag }}
+          cache-from: type=gha,scope=keep-ui
+          cache-to: type=gha,mode=max,scope=keep-ui
+
+      - name: Summary
+        run: |
+          {
+            echo "### keep-ui image"
+            echo "- Commit: \`${{ steps.meta.outputs.commit }}\`"
+            echo "- Image: \`${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}\`"
+            echo "- Digest: \`${{ steps.build.outputs.digest }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
